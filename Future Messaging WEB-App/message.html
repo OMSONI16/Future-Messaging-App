@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#8b5cf6">
+<title>Time Capsule</title>
+<style>
+:root {
+  --bg: #0f0a1f;
+  --card: #1a1033;
+  --text: #f5f3ff;
+  --muted: #a78bfa;
+  --accent: #8b5cf6;
+  --accent2: #ec4899;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --border: #2e1a4d;
+  --input: #0f0a1f;
+  --locked: #ef4444;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, var(--bg) 0%, #1a1033 100%);
+  color: var(--text);
+  padding: 16px 12px 100px;
+  min-height: 100vh;
+}
+.header { text-align: center; margin-bottom: 24px; }
+.header h1 {
+  font-size: 32px; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.header p { color: var(--muted); font-size: 14px; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: var(--card);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.tab {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(10px);
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+input, textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--input);
+  color: var(--text);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+.btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn:active { opacity: 0.7; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+.btn-danger { background: var(--locked); color: white; padding: 10px 16px; font-size: 13px; width: auto; }
+
+.capsule {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.capsule.locked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(239, 68, 68, 0.03) 10px,
+    rgba(239, 68, 68, 0.03) 20px
+  );
+}
+.capsule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 12px;
+}
+.capsule-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.capsule-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+.badge {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge.locked { background: rgba(239, 68, 68, 0.2); color: var(--locked); }
+.badge.unlocked { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+
+.capsule-msg {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 14px 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.capsule-msg.locked {
+  filter: blur(8px);
+  user-select: none;
+  color: var(--muted);
+}
+
+.countdown {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+.countdown-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.countdown-time {
+  font-size: 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.fab {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+  z-index: 10;
+}
+.fab:active { transform: scale(0.9); }
+
+@keyframes unlock {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.capsule.unlocking { animation: unlock 0.6s ease-out; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Time Capsule</h1>
+  <p>Messages from past you, for future you</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('create')">Create</button>
+  <button class="tab" onclick="switchTab('capsules')">My Capsules <span id="count"></span></button>
+</div>
+
+<div id="createView" class="view active">
+  <div class="card">
+    <div class="card-title">New Time Capsule</div>
+    <label>Title</label>
+    <input id="title" placeholder="Dear future me..." maxlength="50">
+    
+    <label>Your Message</label>
+    <textarea id="message" placeholder="Write something for your future self...&#10;&#10;What do you want to remember?&#10;What are you hoping for?&#10;What advice would you give?"></textarea>
+    
+    <label>Unlock Date & Time</label>
+    <input id="unlockDate" type="datetime-local">
+    
+    <button class="btn btn-primary" onclick="createCapsule()">🔒 Seal Time Capsule</button>
+  </div>
+</div>
+
+<div id="capsulesView" class="view">
+  <div id="capsulesList"></div>
+</div>
+
+<button class="fab" onclick="switchTab('create'); window.scrollTo(0,0)">+</button>
+
+<script>
+let capsules = JSON.parse(localStorage.getItem('capsules') || '[]');
+let currentTab = 'create';
+
+function save() {
+  localStorage.setItem('capsules', JSON.stringify(capsules));
+  updateCount();
+}
+
+function updateCount() {
+  const locked = capsules.filter(c => !c.unlocked).length;
+  document.getElementById('count').textContent = locked > 0 ? `(${locked})` : '';
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  
+  if (tab === 'create') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('createView').classList.add('active');
+  } else {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('capsulesView').classList.add('active');
+    renderCapsules();
+  }
+}
+
+function createCapsule() {
+  const title = document.getElementById('title').value.trim();
+  const message = document.getElementById('message').value.trim();
+  const unlockDate = document.getElementById('unlockDate').value;
+
+  if (!title) return alert('Add a title for your capsule');
+  if (!message) return alert('Write a message to your future self');
+  if (!unlockDate) return alert('Pick when this should unlock');
+
+  const unlockTime = new Date(unlockDate).getTime();
+  if (unlockTime <= Date.now()) return alert('Unlock time must be in the future');
+
+  const capsule = {
+    id: Date.now(),
+    title,
+    message,
+    unlockTime,
+    created: Date.now(),
+    unlocked: false
+  };
+
+  capsules.unshift(capsule);
+  save();
+
+  // Clear form
+  document.getElementById('title').value = '';
+  document.getElementById('message').value = '';
+  document.getElementById('unlockDate').value = '';
+
+  // Show success + switch
+  alert('🔒 Capsule sealed! It will unlock on ' + new Date(unlockTime).toLocaleString());
+  switchTab('capsules');
+}
+
+function deleteCapsule(id) {
+  if (!confirm('Delete this capsule forever?')) return;
+  capsules = capsules.filter(c => c.id !== id);
+  save();
+  renderCapsules();
+}
+
+function formatCountdown(ms) {
+  if (ms <= 0) return 'Unlocking...';
+  
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${sec}s`;
+  if (m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+
+function checkUnlocks() {
+  let changed = false;
+  const now = Date.now();
+  
+  capsules.forEach(c => {
+    if (!c.unlocked && c.unlockTime <= now) {
+      c.unlocked = true;
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    save();
+    if (currentTab === 'capsules') renderCapsules();
+  }
+}
+
+function renderCapsules() {
+  const list = document.getElementById('capsulesList');
+  
+  if (!capsules.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📮</div>
+        <div>No time capsules yet</div>
+        <div style="font-size:13px;margin-top:8px">Create your first one!</div>
+      </div>
+    `;
+    return;
+  }
+
+  // Sort: unlocked first, then by unlock time
+  const sorted = [...capsules].sort((a, b) => {
+    if (a.unlocked !== b.unlocked) return b.unlocked - a.unlocked;
+    return a.unlockTime - b.unlockTime;
+  });
+
+  list.innerHTML = sorted.map(c => {
+    const isLocked = !c.unlocked;
+    const timeLeft = c.unlockTime - Date.now();
+    
+    return `
+      <div class="capsule ${isLocked ? 'locked' : ''}" data-id="${c.id}">
+        <div class="capsule-header">
+          <div>
+            <div class="capsule-title">${c.title}</div>
+            <div class="capsule-date">
+              ${isLocked ? 'Unlocks' : 'Unlocked'}: ${new Date(c.unlockTime).toLocaleString()}
+            </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge ${isLocked ? 'locked' : 'unlocked'}">
+              ${isLocked ? '🔒 Locked' : '✨ Unlocked'}
+            </span>
+            <button class="btn-danger" onclick="deleteCapsule(${c.id})">✕</button>
+          </div>
+        </div>
+        
+        <div class="capsule-msg ${isLocked ? 'locked' : ''}">
+          ${isLocked ? 'This message is sealed until the unlock time...' : c.message}
+        </div>
+        
+        ${isLocked ? `
+          <div class="countdown">
+            <div class="countdown-label">Unlocks in</div>
+            <div class="countdown-time" data-unlock="${c.unlockTime}">${formatCountdown(timeLeft)}</div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// Update countdowns every second
+setInterval(() => {
+  checkUnlocks();
+  
+  document.querySelectorAll('.countdown-time').forEach(el => {
+    const unlockTime = parseInt(el.dataset.unlock);
+    const timeLeft = unlockTime - Date.now();
+    el.textContent = formatCountdown(timeLeft);
+    
+    if (timeLeft <= 0) {
+      el.closest('.capsule').classList.add('unlocking');
+    }
+  });
+}, 1000);
+
+// Set min datetime to now
+document.getElementById('unlockDate').min = new Date(Date.now() + 60000).toISOString().slice(0, 16);
+
+// Init
+updateCount();
+checkUnlocks();
+setInterval(checkUnlocks, 5000); // Check for unlocks every 5s
+</script>
+</body>
+</html>
